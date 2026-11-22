@@ -1,33 +1,46 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { useEffect, useState } from "react";
+import { listarServicosPublicos, type ServicoPublico } from "../services/api";
 import "../styles/style.css";
 import "../styles/layout.css";
 
-const servicos = [
-    {
-        id: 1,
-        nome: "Resumo de Evento",
-        categoria: "evento",
-        descricao: "Transformamos eventos em narrativas dinâmicas e memoráveis.",
-        preco: 1000
-    },
-    {
-        id: 2,
-        nome: "VT Comercial",
-        categoria: "comercial",
-        descricao: "Criamos vídeos comerciais que unem estratégia, estética e posicionamento.",
-        preco: 1200
-    },
-    {
-        id: 3,
-        nome: "Highlights",
-        categoria: "evento",
-        descricao: "Os melhores momentos reunidos em uma edição intensa.",
-        preco: 600
-    }
-];
-
 export function Index() {
+
+    const [servicos, setServicos] = useState<ServicoPublico[]>([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarServicos() {
+            try {
+                const resultado = await listarServicosPublicos();
+
+                if (ativo) {
+                    setServicos(resultado.dados.slice(0, 3));
+                }
+            } catch (erro) {
+                if (ativo) {
+                    setErro(
+                        erro instanceof Error
+                            ? erro.message
+                            : "Não foi possível carregar os serviços."
+                    );
+                }
+            } finally {
+                if (ativo) setCarregando(false);
+            }
+        }
+
+        carregarServicos();
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
     return (
         <div className="pagina-originie">
             <Header />
@@ -131,13 +144,32 @@ export function Index() {
                             </div>
                         </div>
 
+                        {carregando && <p role="status">Carregando serviços...</p>}
+
+                        {erro && <p role="alert">{erro}</p>}
+
+                        {!carregando && !erro && servicos.length === 0 && (
+                            <p>Nenhum serviço disponível no momento.</p>
+                        )}
+
                         <div className="row g-4">
                             {servicos.map((servico) => (
                                 <div className="col-md-4 revelacao" key={servico.id}>
                                     <div className="cartao-servico h-100">
-                                        <div className="marcador-video">
-                                            <i className="bi bi-camera-video texto-vermelho icone-video-vazio"></i>
-                                        </div>
+                                        {servico.video ? (
+                                            <video
+                                                className="video-cartao"
+                                                src={`/${servico.video}`}
+                                                controls
+                                                playsInline
+                                                preload="metadata"
+                                                aria-label={`Vídeo de ${servico.nome}`}
+                                            />
+                                        ) : (
+                                            <div className="marcador-video">
+                                                <i className="bi bi-camera-video texto-vermelho icone-video-vazio"></i>
+                                            </div>
+                                        )}
 
                                         <div className="corpo-cartao">
                                             <span className="badge fundo-vermelho mb-2">
@@ -155,7 +187,7 @@ export function Index() {
 
                                         <div className="p-3 border-top border-dark">
                                             <small className="texto-vermelho fw-semibold">
-                                                R$ {servico.preco.toLocaleString("pt-BR", {
+                                                R$ {Number(servico.preco).toLocaleString("pt-BR", {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2
                                                 })}
