@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { validarEmail, validarCPF, validarSenha, formatarCPF } from "../utils/validacoes";
+import { formatarCPF } from "../utils/validacoes";
 import { Link, useNavigate } from "react-router-dom";
 import { cadastrarUsuario } from "../services/api";
 import { UsuarioCadastro } from "../models/UsuarioCadastro";
@@ -20,50 +20,28 @@ export function Cadastro() {
     const [erro, setErro] = useState("");
 
     async function handleCadastro() {
-        setErro("");
-
-        if (nome.trim() === "") {
-            setErro("Por favor, informe seu nome.");
-            return;
-        }
-
-        if (!validarEmail(email)) {
-            setErro("Digite um e-mail válido.");
-            return;
-        }
-
-        if (!validarCPF(cpf)) {
-            setErro("Digite um CPF válido.");
-            return;
-        }
-
-        if (!validarSenha(senha)) {
-            setErro("A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial.");
-            return;
-        }
-
-        if (senha !== confirmarSenha) {
-            setErro("As senhas não coincidem.");
-            return;
-        }
-
         if (carregando) return;
 
+        setErro("");
         setCarregando(true);
 
         try {
             const usuario = new UsuarioCadastro(nome, email, cpf, senha);
 
+            if (senha !== confirmarSenha) {
+                setErro("As senhas não coincidem.");
+                return;
+            }
+
             await cadastrarUsuario(usuario.dadosParaCadastro);
 
             navigate("/login");
-
         } catch (erro) {
-            if (erro instanceof Error) {
-                setErro(erro.message);
-            } else {
-                setErro("Erro ao realizar cadastro.");
-            }
+            setErro(
+                erro instanceof Error
+                    ? erro.message
+                    : "Erro ao realizar cadastro."
+            );
         } finally {
             setCarregando(false);
         }

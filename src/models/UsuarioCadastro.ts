@@ -1,5 +1,6 @@
 
 import { validarEmail, validarCPF, validarSenha } from "../utils/validacoes";
+import { ErroValidacao } from "../errors/ErroValidacao";
 
 export class UsuarioCadastro {
     private nome: string;
@@ -14,11 +15,11 @@ export class UsuarioCadastro {
         this.senha = senha;
 
         if (this.nome.length < 3) {
-            throw new Error("Nome deve ter pelo menos 3 caracteres.");
+            throw new ErroValidacao("Nome deve ter pelo menos 3 caracteres.");
         }
 
         if (!validarSenha(senha)) {
-            throw new Error("Senha inválida.");
+            throw new ErroValidacao("A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial.");
         }
 
         this.setEmail(email);
@@ -27,7 +28,7 @@ export class UsuarioCadastro {
 
     setEmail(email: string) {
         if (!validarEmail(email)) {
-            throw new Error("E-mail inválido.");
+            throw new ErroValidacao("E-mail inválido.");
         }
 
         this.email = email.trim().toLowerCase();
@@ -35,7 +36,7 @@ export class UsuarioCadastro {
 
     setCpf(cpf: string) {
         if (!validarCPF(cpf)) {
-            throw new Error("CPF inválido.");
+            throw new ErroValidacao("CPF inválido.");
         }
 
         this.cpf = cpf.replace(/\D/g, "");
