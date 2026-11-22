@@ -156,6 +156,27 @@ type OpcoesRequisicao = {
     mensagemErro: string;
 };
 
+export type DadosDashboard = {
+    mensagem: string;
+    resumo: {
+        totalClientes: number;
+        totalServicos: number;
+        servicosAtivos: number;
+        totalOrcamentos: number;
+        orcamentosPendentes: number;
+        projetosFinalizados: number;
+        faturamentoTotal: string;
+    };
+    orcamentosRecentes: {
+        id: number;
+        nome_cliente: string;
+        servico: string | null;
+        status: string;
+        criado_em: string;
+    }[];
+};
+
+
 async function requisicao<T>(
     caminho: string,
     opcoes: OpcoesRequisicao
@@ -501,5 +522,14 @@ export async function excluirProjeto(
         metodo: "DELETE",
         token,
         mensagemErro: "Erro ao excluir o projeto."
+    });
+}
+
+export async function consultarDashboard(
+    token: string
+): Promise<DadosDashboard> {
+    return requisicao<DadosDashboard>("/api/admin/dashboard", {
+        token,
+        mensagemErro: "Não foi possível carregar os dados do painel."
     });
 }

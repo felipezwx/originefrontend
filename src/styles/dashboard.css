@@ -208,6 +208,15 @@ body:has(.pagina-dashboard) {
     outline-offset: 5px;
 }
 
+.pagina-dashboard .dashboard-quantidade {
+    display: block;
+    margin: 12px 0;
+    color: #ffffff;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 @media (max-width: 760px) {
     .pagina-dashboard .dashboard-introducao {
         flex-direction: column;
