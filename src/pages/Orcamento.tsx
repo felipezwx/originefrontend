@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import { listarServicosPublicos, type ServicoPublico } from "../services/api";
+import { listarServicosPublicos, solicitarOrcamento, type ServicoPublico } from "../services/api";
 import { UsuarioContext } from "../UsuarioContext";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
@@ -12,6 +12,7 @@ export function Orcamento() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
     const [aviso, setAviso] = useState("");
+    const [enviando, setEnviando] = useState(false);
 
     useEffect(() => {
         if (!token) return;
@@ -46,10 +47,34 @@ export function Orcamento() {
         };
     }, [token]);
 
-    function conferirPedido(formulario: HTMLFormElement) {
+    async function enviarPedido(formulario: HTMLFormElement) {
+        if (enviando) return;
+
+        if (!usuario) {
+            setAviso("Aguarde o carregamento dos dados da sua conta.");
+            return;
+        }
+
+        const tokenAtual = localStorage.getItem("token");
+
+        if (!tokenAtual) {
+            setAviso("Faça login novamente para enviar o orçamento.");
+            return;
+        }
+
         const dados = new FormData(formulario);
+        const telefone = String(dados.get("telefone") ?? "").trim();
+        const numerosTelefone = telefone.replace(/\D/g, "");
         const servicosIds = dados.getAll("servicosIds").map(Number);
         const mensagem = String(dados.get("mensagem") ?? "").trim();
+
+        if (
+            !/^[\d\s()+-]+$/.test(telefone) ||
+            !/^[1-9]{2}\d{8,9}$/.test(numerosTelefone)
+        ) {
+            setAviso("Informe o telefone com DDD e 10 ou 11 dígitos.");
+            return;
+        }
 
         if (servicosIds.length === 0) {
             setAviso("Escolha pelo menos um serviço.");
@@ -61,15 +86,41 @@ export function Orcamento() {
             return;
         }
 
-        const nomes = servicos
-            .filter((servico) => servicosIds.includes(servico.id))
-            .map((servico) => servico.nome);
+        setAviso("");
+        setEnviando(true);
 
-        setAviso(`Serviços escolhidos: ${nomes.join(", ")}. Pedido ainda não enviado.`);
+        try {
+            const resultado = await solicitarOrcamento(tokenAtual, {
+                nome: usuario.nome,
+                email: usuario.email,
+                telefone,
+                servicosIds,
+                mensagem
+            });
+
+            if (localStorage.getItem("token") !== tokenAtual) return;
+
+            formulario.reset();
+            setAviso(`${resultado.mensagem} Número do pedido: ${resultado.id}.`);
+        } catch (erro) {
+            setAviso(
+                erro instanceof Error
+                    ? erro.message
+                    : "Não foi possível enviar o orçamento."
+            );
+        } finally {
+            setEnviando(false);
+        }
     }
 
     if (!token) {
-        return <Navigate to="/login" state={{ voltarPara: "/orcamento" }} replace />;
+        return (
+            <Navigate
+                to="/login"
+                state={{ voltarPara: "/orcamento" }}
+                replace
+            />
+        );
     }
 
     return (
@@ -85,7 +136,7 @@ export function Orcamento() {
                         onChange={() => setAviso("")}
                         onSubmit={(event) => {
                             event.preventDefault();
-                            conferirPedido(event.currentTarget);
+                            void enviarPedido(event.currentTarget);
                         }}
                         >
                         <div className="col-md-6">
@@ -120,10 +171,11 @@ export function Orcamento() {
                                 autoComplete="tel"
                                 className="form-control"
                                 placeholder="(44) 99999-9999"
+                                readOnly={enviando}
                             />
                         </div>
 
-                        <fieldset className="col-12">
+                        <fieldset className="col-12" disabled={enviando}>
                         <legend className="form-label">Quais serviços você procura?</legend>
 
                         {carregando && <p role="status">Carregando serviços...</p>}
@@ -166,6 +218,7 @@ export function Orcamento() {
                                 maxLength={5000}
                                 required
                                 placeholder="Que vídeo você imagina? Se já tiver uma data ou um local, conte aqui."
+                                readOnly={enviando}
                             />
                         </div>
 
@@ -173,9 +226,9 @@ export function Orcamento() {
                             <button
                                 type="submit"
                                 className="botao-vermelho"
-                                disabled={carregando || Boolean(erro) || servicos.length === 0}
+                                disabled={ enviando || carregando || Boolean(erro) || servicos.length === 0 }
                             >
-                                Conferir pedido
+                                {enviando ? "Enviando..." : "Enviar orçamento"}
                             </button>
 
                             {aviso && <p className="mt-3" role="status">{aviso}</p>}

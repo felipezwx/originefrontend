@@ -176,6 +176,13 @@ export type DadosDashboard = {
     }[];
 };
 
+type DadosSolicitacaoOrcamento = {
+    nome: string;
+    email: string;
+    telefone: string;
+    servicosIds: number[];
+    mensagem: string;
+};
 
 async function requisicao<T>(
     caminho: string,
@@ -532,4 +539,19 @@ export async function consultarDashboard(
         token,
         mensagemErro: "Não foi possível carregar os dados do painel."
     });
+}
+
+export async function solicitarOrcamento(
+    token: string,
+    dados: DadosSolicitacaoOrcamento
+): Promise<{ mensagem: string; id: number }> {
+    return requisicao<{ mensagem: string; id: number }>(
+        "/api/orcamentos/solicitar",
+        {
+            metodo: "POST",
+            token,
+            dados,
+            mensagemErro: "Não foi possível enviar o orçamento."
+        }
+    );
 }
