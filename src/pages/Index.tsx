@@ -1,5 +1,6 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { listarServicosPublicos, type ServicoPublico } from "../services/api";
 import "../styles/style.css";
@@ -75,14 +76,14 @@ export function Index() {
                                 </p>
 
                                 <div className="d-flex flex-wrap gap-3 revelacao d3">
-                                    <a href="#servicos" className="botao-vermelho">
+                                    <Link to="/servicos" className="botao-vermelho">
                                         Ver Serviços
                                         <i className="bi bi-play-circle ms-1"></i>
-                                    </a>
+                                    </Link>
 
-                                    <a href="#contato" className="botao-contorno btn btn-lg">
+                                    <Link to="/orcamento" className="botao-contorno btn btn-lg">
                                         Solicitar Orçamento
-                                    </a>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
@@ -137,10 +138,10 @@ export function Index() {
                             </div>
 
                             <div className="col-lg-6 d-flex align-items-end justify-content-lg-end">
-                                <a href="#contato" className="botao-contorno btn">
+                                <Link to="/orcamento" className="botao-contorno btn">
                                     Solicitar serviço
                                     <i className="bi bi-arrow-right ms-1"></i>
-                                </a>
+                                </Link>
                             </div>
                         </div>
 
@@ -230,10 +231,10 @@ export function Index() {
                                         e estratégia de comunicação.
                                     </p>
 
-                                    <a href="#contato" className="botao-vermelho">
+                                    <Link to="/orcamento" className="botao-vermelho">
                                         Quero um vídeo assim
                                         <i className="bi bi-arrow-right ms-1"></i>
-                                    </a>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
@@ -251,10 +252,10 @@ export function Index() {
                             Entre em contato e vamos criar algo memorável juntos.
                         </p>
 
-                        <a href="#servicos" className="btn btn-light btn-lg">
+                        <Link to="/servicos" className="btn btn-light btn-lg">
                             Conhecer nossos serviços
                             <i className="bi bi-arrow-right ms-1"></i>
-                        </a>
+                        </Link>
                     </div>
                 </section>
             </main>

@@ -10,10 +10,7 @@ export function Dashboard() {
     useEffect(() => {
         const token = localStorage.getItem("token");
 
-        if (!token) {
-            setErro("Faça login para consultar o painel.");
-            return;
-        }
+        if (!token) return;
 
         let ativo = true;
 
