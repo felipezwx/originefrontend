@@ -1,6 +1,5 @@
-
-import { validarEmail, validarCPF, validarSenha } from "../utils/validacoes";
 import { ErroValidacao } from "../errors/ErroValidacao";
+import { criarValidadoresCadastro, type ValidadoresCadastro } from "./ValidadoresCadastro";
 
 export class UsuarioCadastro {
     private nome: string;
@@ -8,36 +7,44 @@ export class UsuarioCadastro {
     private cpf: string;
     private senha: string;
 
-    constructor(nome: string, email: string, cpf: string, senha: string) {
+    private readonly validadores: ValidadoresCadastro;
+
+    constructor(
+        nome: string,
+        email: string,
+        cpf: string,
+        senha: string,
+        validadores: ValidadoresCadastro = criarValidadoresCadastro()
+    ) {
+        this.validadores = validadores;
+
         this.nome = nome.trim();
         this.email = "";
         this.cpf = "";
         this.senha = senha;
 
         if (this.nome.length < 3) {
-            throw new ErroValidacao("Nome deve ter pelo menos 3 caracteres.");
+            throw new ErroValidacao(
+                "Nome deve ter pelo menos 3 caracteres."
+            );
         }
 
-        if (!validarSenha(senha)) {
-            throw new ErroValidacao("A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial.");
-        }
+        this.validadores.senha.validar(senha);
 
         this.setEmail(email);
         this.setCpf(cpf);
     }
 
-    setEmail(email: string) {
-        if (!validarEmail(email)) {
-            throw new ErroValidacao("E-mail inválido.");
-        }
+    setEmail(email: string): void {
+        const emailNormalizado = email.trim().toLowerCase();
 
-        this.email = email.trim().toLowerCase();
+        this.validadores.email.validar(emailNormalizado);
+
+        this.email = emailNormalizado;
     }
 
-    setCpf(cpf: string) {
-        if (!validarCPF(cpf)) {
-            throw new ErroValidacao("CPF inválido.");
-        }
+    setCpf(cpf: string): void {
+        this.validadores.cpf.validar(cpf);
 
         this.cpf = cpf.replace(/\D/g, "");
     }
